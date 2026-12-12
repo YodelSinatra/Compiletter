@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Generatore di lettere compilabili: crea file HTML autonomi con campi da riempire, destinatari a spunta, stampa ed export Word. Nessuna installazione, funziona offline.">
+<title>Generatore di lettere compilabili</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:14px;color:#1c2430;background:#eef0f3}
+.top{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 18px;background:#1f2a3a;color:#fff}
+.top h1{margin:0;font-size:17px}
+.top p{margin:2px 0 0;font-size:12px;color:#aab6c6}
+.topbtns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid #c7ced8;background:#fff;color:#1c2430;padding:7px 12px}
+button:hover{background:#f1f4f8}
+button.primary{background:#2563c8;border-color:#2563c8;color:#fff;font-weight:600}
+button.primary:hover{background:#1a4fab}
+button.danger{color:#b3261e;border-color:#f0c4c0;background:#fff7f6}
+button.sm{padding:4px 8px;font-size:12px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:14px;align-items:start}
+@media(max-width:1100px){.layout{grid-template-columns:1fr}.right{height:80vh!important;position:static!important}}
+.left{background:#fff;border:1px solid #d9dde3;border-radius:10px;overflow:hidden}
+.tabs{display:flex;flex-wrap:wrap;background:#f4f6f9;border-bottom:1px solid #d9dde3}
+.tabs button{border:0;border-radius:0;background:transparent;padding:11px 14px;border-bottom:3px solid transparent;color:#516074;font-weight:600}
+.tabs button.on{color:#2563c8;border-bottom-color:#2563c8;background:#fff}
+.tab{display:none;padding:16px}
+.tab.on{display:block}
+.tab h2{margin:0 0 4px;font-size:16px}
+.hint{color:#6a788c;font-size:12.5px;margin:0 0 14px;line-height:1.45}
+label.l{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#6a788c;margin:12px 0 4px}
+input[type=text],input[type=color],select,textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid #c7ced8;border-radius:7px;background:#fff;color:inherit}
+input[type=color]{padding:2px;height:34px;width:70px}
+textarea{resize:vertical;min-height:70px}
+.chk{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:13.5px}
+.chk input{width:16px;height:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row{display:grid;grid-template-columns:1.3fr 120px auto 1.3fr auto;gap:6px;align-items:center;padding:8px;border:1px solid #e1e5ea;border-radius:8px;margin-bottom:8px;background:#fafbfc}
+.row .chk{margin:0;white-space:nowrap;font-size:12px}
+.row .acts{display:flex;gap:4px}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;text-transform:uppercase;color:#6a788c;text-align:left;padding:4px}
+td{padding:2px}
+td input{padding:5px 7px;font-size:13px}
+.tblwrap{max-height:55vh;overflow:auto;border:1px solid #e1e5ea;border-radius:8px}
+.tblwrap th{position:sticky;top:0;background:#f4f6f9}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+details{margin:12px 0;border:1px solid #e1e5ea;border-radius:8px;padding:8px 12px;background:#fafbfc}
+summary{cursor:pointer;font-weight:600}
+.toolbar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.toolbar button{padding:5px 9px;min-width:32px}
+.palette{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px;padding:8px;border:1px dashed #b7c4d8;border-radius:8px;background:#f7faff;min-height:40px;align-items:center}
+.palette .pl{font-size:12px;color:#6a788c;margin-right:4px}
+.chipbtn{background:#e6efff;border-color:#a9c3f3;color:#1a4fab;border-radius:20px;padding:3px 11px;font-size:12.5px}
+.editor{min-height:260px;padding:14px 16px;border:1px solid #c7ced8;border-radius:8px;background:#fff;font-family:"Times New Roman",serif;font-size:15px;line-height:1.45;outline:none}
+.editor.small{min-height:60px}
+.editor:focus{border-color:#2563c8;box-shadow:0 0 0 3px rgba(37,99,200,.12)}
+.editor p{margin:0 0 .7em}
+.chip{display:inline-block;background:#e6efff;color:#1a4fab;border:1px solid #a9c3f3;border-radius:5px;padding:0 6px;font-family:"Segoe UI",Arial,sans-serif;font-size:12.5px;margin:0 1px;user-select:all}
+.chip.missing{background:#fde8e6;color:#b3261e;border-color:#f0c4c0}
+.right{position:sticky;top:64px;height:calc(100vh - 80px);display:flex;flex-direction:column;background:#fff;border:1px solid #d9dde3;border-radius:10px;overflow:hidden}
+.prevhead{padding:9px 14px;background:#f4f6f9;border-bottom:1px solid #d9dde3;font-size:12.5px;color:#516074}
+#prev{flex:1;width:100%;border:0;background:#eef0f3}
+.libitem{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:7px 10px;border:1px solid #e1e5ea;border-radius:8px;margin-bottom:6px;background:#fafbfc}
+.muted{color:#6a788c;font-size:12.5px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Generatore di lettere compilabili</h1>
+    <p>Crea un file HTML autonomo con campi da compilare, destinatari a spunta, stampa ed export Word</p>
+  </div>
+  <div class="topbtns">
+    <button id="bNew">Nuovo</button>
+    <button id="bOpen">Apri progetto</button>
+    <button id="bSaveJson">Salva progetto</button>
+    <button id="bGen" class="primary">Genera file HTML</button>
+  </div>
+</header>
+
+<div class="layout">
+  <section class="left">
+    <nav class="tabs" id="tabs">
+      <button data-tab="modello" class="on">1. Modello</button>
+      <button data-tab="campi">2. Campi</button>
+      <button data-tab="destinatari">3. Destinatari</button>
+      <button data-tab="testo">4. Testo</button>
+      <button data-tab="progetto">5. Progetti</button>
+    </nav>
+
+    <!-- MODELLO -->
+    <div class="tab on" id="tab-modello">
+      <h2>Dati del modello</h2>
+      <p class="hint">Queste informazioni restano fisse in ogni lettera creata con questo modello.</p>
+      <label class="l">Nome del modello (diventa il nome del file)</label>
+      <input type="text" id="m_nome" placeholder="es. Diffida grandine">
+      <label class="l">Titolo mostrato sopra il modulo di compilazione</label>
+      <input type="text" id="m_titolo" placeholder="es. GRANDINE">
+      <div class="grid2">
+        <div><label class="l">Colore del titolo</label><input type="color" id="m_colore" value="#8b1a1a"></div>
+        <div></div>
+      </div>
+      <label class="l">Intestazione della lettera (centrata, in evidenza)</label>
+      <input type="text" id="h_titolo" placeholder="es. STUDIO LEGALE ASSOCIATO">
+      <label class="l">Sotto intestazione (a sinistra, una riga per volta)</label>
+      <textarea id="h_sotto" rows="3" placeholder="Avv. Nome Cognome&#10;Avv. Nome Cognome"></textarea>
+      <div class="grid2">
+        <div><label class="l">Luogo (accanto alla data)</label><input type="text" id="m_luogo" placeholder="es. Torino"></div>
+        <div><label class="l">Riga di invio (sotto la data)</label><input type="text" id="m_invio" placeholder="es. A MEZZO PEC"></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="m_data"> Inserisci la data di oggi in automatico</label>
+      <label class="l">Formula sopra l'indirizzo del destinatario</label>
+      <input type="text" id="m_cortesia" placeholder="es. Spett.le">
+      <label class="l">Piè di pagina (centrato, una riga per volta)</label>
+      <textarea id="h_footer" rows="3" placeholder="Indirizzo, telefono, email, P.IVA"></textarea>
+      <label class="chk"><input type="checkbox" id="m_giust"> Testo della lettera giustificato</label>
+    </div>
+
+    <!-- CAMPI -->
+    <div class="tab" id="tab-campi">
+      <h2>Campi da compilare</h2>
+      <p class="hint">Ogni campo comparirà come casella da riempire nel file finale. Nel passo 4 potrai inserirlo dove serve nel testo, anche più volte.</p>
+      <div id="fieldList"></div>
+      <div class="bar"><button class="primary" id="addField">+ Aggiungi campo</button></div>
+    </div>
+
+    <!-- DESTINATARI -->
+    <div class="tab" id="tab-destinatari">
+      <h2>Destinatari a spunta</h2>
+      <p class="hint">Ogni riga diventa una casella da spuntare nel file finale: l'indirizzo compare già formattato in alto a destra nella lettera. La prima colonna è il nome mostrato accanto alla spunta.</p>
+      <div class="bar">
+        <button class="primary" id="addRec">+ Aggiungi destinatario</button>
+        <button id="sortRec">Ordina A-Z</button>
+        <button id="impRecFile">Importa da file...</button>
+        <span class="muted" id="recCount"></span>
+      </div>
+      <div class="tblwrap">
+        <table>
+          <thead><tr><th>Nome spunta</th><th>Denominazione</th><th>Indirizzo</th><th>CAP e città</th><th>PEC / email</th><th></th></tr></thead>
+          <tbody id="recBody"></tbody>
+        </table>
+      </div>
+      <details>
+        <summary>Incolla un elenco (da Excel o testo)</summary>
+        <p class="hint" style="margin-top:8px">Una riga per destinatario, colonne separate da tabulazione (copia da Excel), punto e virgola o barra verticale, in quest'ordine: Nome spunta; Denominazione; Indirizzo; CAP e città; PEC. Con 4 colonne il nome spunta coincide con la denominazione.</p>
+        <textarea id="recPaste" rows="5" placeholder="ALLIANZ; Allianz S.p.A.; Piazza Tre Torri 3; 20145 Milano; allianz@pec.it"></textarea>
+        <div class="bar"><button id="recPasteGo">Aggiungi all'elenco</button></div>
+      </details>
+      <input type="file" id="fileRec" accept=".json,.html,.htm" hidden>
+    </div>
+
+    <!-- TESTO -->
+    <div class="tab" id="tab-testo">
+      <h2>Testo della lettera</h2>
+      <p class="hint">Scrivi normalmente. Per inserire un campo, clicca nel punto desiderato e poi sul pulsante azzurro del campo: apparirà come etichetta e nel file finale verrà sostituito con quanto compilato.</p>
+      <div class="palette" id="palette"></div>
+      <label class="l">Oggetto (facoltativo, in grassetto sotto i destinatari)</label>
+      <div id="edOgg" class="editor small" contenteditable="true"></div>
+      <label class="l">Corpo della lettera</label>
+      <div class="toolbar" id="tb">
+        <button data-cmd="bold" title="Grassetto"><b>G</b></button>
+        <button data-cmd="italic" title="Corsivo"><i>C</i></button>
+        <button data-cmd="underline" title="Sottolineato"><u>S</u></button>
+        <button data-cmd="justifyLeft" title="A sinistra">Sinistra</button>
+        <button data-cmd="justifyCenter" title="Centrato">Centro</button>
+        <button data-cmd="justifyRight" title="A destra">Destra</button>
+        <button data-cmd="justifyFull" title="Giustificato">Giustif.</button>
+        <button data-cmd="insertUnorderedList" title="Elenco puntato">Elenco</button>
+        <button data-cmd="insertOrderedList" title="Elenco numerato">1. 2. 3.</button>
+        <button data-cmd="removeFormat" title="Rimuovi formattazione">Pulisci</button>
+        <button data-cmd="undo" title="Annulla">Annulla</button>
+        <button data-cmd="redo" title="Ripeti">Ripeti</button>
+      </div>
+      <div id="edBody" class="editor" contenteditable="true"></div>
+    </div>
+
+    <!-- PROGETTI -->
+    <div class="tab" id="tab-progetto">
+      <h2>Progetti e modelli</h2>
+      <p class="hint">Il lavoro viene salvato in automatico in questo browser. Qui puoi conservare più modelli, esportarli su file e riaprirli. Puoi anche riaprire un file HTML già generato per modificarlo.</p>
+      <div class="bar">
+        <button class="primary" id="libSave">Salva nel browser con il nome del modello</button>
+        <button id="bSaveJson2">Salva su file (JSON)</button>
+        <button id="bOpen2">Apri da file (JSON o HTML generato)</button>
+        <button id="bExample">Carica un esempio</button>
+      </div>
+      <label class="l">Modelli salvati in questo browser</label>
+      <div id="libList"></div>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="prevhead">Anteprima del file finale (funzionante: puoi provare spunte e campi)</div>
+    <iframe id="prev" sandbox="allow-scripts allow-modals allow-downloads" title="Anteprima"></iframe>
+  </section>
+</div>
+<input type="file" id="fileOpen" accept=".json,.html,.htm" hidden>
+
+<script>
+(function(){
+'use strict';
+
+/* ===================== UTILITA ===================== */
+var KEY='ct_gen_autosave', LIB='ct_gen_lib';
+function $(i){return document.getElementById(i);}
+function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function safeName(s){return (String(s||'lettera').replace(/[\\\/:*?"<>|]+/g,'').replace(/\s+/g,'_').trim()||'lettera');}
+function download(name,content,type){
+  var b=new Blob([content],{type:type});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+
+/* ===================== MODELLO DATI ===================== */
+function blank(){
+  return {v:1,
+    meta:{nome:'Nuovo modello',titoloLettera:'',luogo:'',dataAuto:true,invio:'',cortesia:'Spett.le',colore:'#8b1a1a',giustifica:true},
+    header:{titolo:'',sotto:'',footer:''},
+    fields:[],recipients:[],oggetto:'',body:''};
+}
+
+function cleanHtml(h){
+  var d=new DOMParser().parseFromString('<div>'+String(h||'')+'</div>','text/html').body.firstChild;
+  var OK={P:1,DIV:1,BR:1,B:1,STRONG:1,I:1,EM:1,U:1,UL:1,OL:1,LI:1,SPAN:1};
+  (function walk(n){
+    Array.prototype.slice.call(n.childNodes).forEach(function(c){
+      if(c.nodeType===3)return;
+      if(c.nodeType!==1){c.remove();return;}
+      walk(c);
+      if(!OK[c.tagName]){
+        if(/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED)$/.test(c.tagName)){c.remove();return;}
+        while(c.firstChild)c.parentNode.insertBefore(c.firstChild,c);
+        c.remove();return;
+      }
+      var st=c.getAttribute('style')||'';
+      var m=/text-align\s*:\s*(left|right|center|justify)/i.exec(st);
+      var isChip=c.classList.contains('chip');
+      var f=c.getAttribute('data-f');
+      Array.prototype.slice.call(c.attributes).forEach(function(a){c.removeAttribute(a.name);});
+      if(m)c.setAttribute('style','text-align:'+m[1].toLowerCase());
+      if(isChip&&f&&/^[\w-]+$/.test(f)){c.setAttribute('class','chip');c.setAttribute('data-f',f);c.setAttribute('contenteditable','false');}
+    });
+  })(d);
+  return d.innerHTML;
+}
+
+function normalize(o){
+  if(!o||typeof o!=='object')throw new Error('Progetto non valido.');
+  var r=blank();
+  Object.keys(r.meta).forEach(function(k){if(o.meta&&o.meta[k]!==undefined)r.meta[k]=o.meta[k];});
+  Object.keys(r.header).forEach(function(k){if(o.header&&o.header[k]!==undefined)r.header[k]=String(o.header[k]);});
+  r.fields=(Array.isArray(o.fields)?o.fields:[]).map(function(f){
+    return {id:String(f.id||uid()).replace(/[^\w-]/g,''),label:String(f.label||''),type:['text','area','date'].indexOf(f.type)>=0?f.type:'text',upper:!!f.upper,hint:String(f.hint||'')};
+  });
+  r.recipients=(Array.isArray(o.recipients)?o.recipients:[]).map(function(x){
+    return {id:String(x.id||uid()).replace(/[^\w-]/g,''),label:String(x.label||''),den:String(x.den||''),ind:String(x.ind||''),cap:String(x.cap||''),pec:String(x.pec||'')};
+  });
+  r.oggetto=cleanHtml(o.oggetto);
+  r.body=cleanHtml(o.body);
+  return r;
+}
+
+var state=blank();
+
+/* ===================== AUTOSALVATAGGIO E ANTEPRIMA ===================== */
+var prevTimer=null;
+function changed(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}
+  clearTimeout(prevTimer);
+  prevTimer=setTimeout(refreshPreview,500);
+}
+function refreshPreview(){$('prev').srcdoc=buildHTML(state);}
+
+/* ===================== TAB ===================== */
+$('tabs').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-tab]');if(!b)return;
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs button'),function(x){x.classList.toggle('on',x===b);});
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){t.classList.toggle('on',t.id==='tab-'+b.dataset.tab);});
+  if(b.dataset.tab==='testo'){renderPalette();syncChips();}
+  if(b.dataset.tab==='progetto')renderLib();
+});
+
+/* ===================== CAMPI SEMPLICI ===================== */
+var BIND=[
+  ['m_nome','meta','nome'],['m_titolo','meta','titoloLettera'],['m_luogo','meta','luogo'],['m_invio','meta','invio'],
+  ['m_cortesia','meta','cortesia'],['m_colore','meta','colore'],
+  ['h_titolo','header','titolo'],['h_sotto','header','sotto'],['h_footer','header','footer']
+];
+var BINDC=[['m_data','meta','dataAuto'],['m_giust','meta','giustifica']];
+BIND.forEach(function(b){$(b[0]).addEventListener('input',function(){state[b[1]][b[2]]=this.value;changed();});});
+BINDC.forEach(function(b){$(b[0]).addEventListener('change',function(){state[b[1]][b[2]]=this.checked;changed();});});
+function loadSimple(){
+  BIND.forEach(function(b){$(b[0]).value=state[b[1]][b[2]]||'';});
+  BINDC.forEach(function(b){$(b[0]).checked=!!state[b[1]][b[2]];});
+}
+
+/* ===================== CAMPI DA COMPILARE ===================== */
+function renderFields(){
+  var h='';
+  state.fields.forEach(function(f){
+    h+='<div class="row" data-id="'+esc(f.id)+'">'+
+      '<input type="text" data-k="label" value="'+esc(f.label)+'" placeholder="Nome del campo (es. Targa)">'+
+      '<select data-k="type"><option value="text"'+(f.type==='text'?' selected':'')+'>Testo breve</option><option value="area"'+(f.type==='area'?' selected':'')+'>Testo lungo</option><option value="date"'+(f.type==='date'?' selected':'')+'>Data</option></select>'+
+      '<label class="chk"><input type="checkbox" data-k="upper"'+(f.upper?' checked':'')+'> MAIUSCOLO</label>'+
+      '<input type="text" data-k="hint" value="'+esc(f.hint)+'" placeholder="Suggerimento (facoltativo)">'+
+      '<div class="acts"><button class="sm" data-act="up" title="Sposta su">&uarr;</button><button class="sm" data-act="down" title="Sposta giu">&darr;</button><button class="sm danger" data-act="del" title="Elimina">&times;</button></div>'+
+      '</div>';
+  });
+  if(!state.fields.length)h='<p class="muted">Nessun campo. Aggiungine uno con il pulsante qui sotto.</p>';
+  $('fieldList').innerHTML=h;
+}
+function onFieldEdit(e){
+  var t=e.target,row=t.closest('[data-id]');
+  if(!row||!t.dataset.k)return;
+  var f=state.fields.filter(function(x){return x.id===row.dataset.id;})[0];
+  if(!f)return;
+  f[t.dataset.k]=t.type==='checkbox'?t.checked:t.value;
+  if(t.dataset.k==='label'){syncChips();renderPalette();}
+  changed();
+}
+$('fieldList').addEventListener('input',onFieldEdit);
+$('fieldList').addEventListener('change',onFieldEdit);
+$('fieldList').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-act]');if(!b)return;
+  var id=b.closest('[data-id]').dataset.id;
+  var i=state.fields.map(function(f){return f.id;}).indexOf(id);
+  if(b.dataset.act==='up'&&i>0){var x=state.fields.splice(i,1)[0];state.fields.splice(i-1,0,x);}
+  else if(b.dataset.act==='down'&&i<state.fields.length-1){var y=state.fields.splice(i,1)[0];state.fields.splice(i+1,0,y);}
+  else if(b.dataset.act==='del'){
+    if(!confirm('Eliminare questo campo? Verrà rimosso anche dal testo.'))return;
+    state.fields.splice(i,1);
+    state.oggetto=stripChips(state.oggetto,id);state.body=stripChips(state.body,id);
+    loadEditors();
+  }
+  renderFields();renderPalette();changed();
+});
+$('addField').addEventListener('click',function(){
+  state.fields.push({id:uid(),label:'',type:'text',upper:false,hint:''});
+  renderFields();renderPalette();changed();
+  var ins=$('fieldList').querySelectorAll('input[data-k=label]');if(ins.length)ins[ins.length-1].focus();
+});
+function stripChips(html,id){
+  var t=document.createElement('div');t.innerHTML=html;
+  Array.prototype.forEach.call(t.querySelectorAll('.chip[data-f="'+id+'"]'),function(n){n.remove();});
+  return t.innerHTML;
+}
+
+/* ===================== DESTINATARI ===================== */
+function renderRecs(){
+  var h='';
+  state.recipients.forEach(function(r){
+    h+='<tr data-id="'+esc(r.id)+'">'+
+      ['label','den','ind','cap','pec'].map(function(k){return '<td><input type="text" data-k="'+k+'" value="'+esc(r[k])+'"></td>';}).join('')+
+      '<td><button class="sm danger" data-act="del" title="Elimina">&times;</button></td></tr>';
+  });
+  $('recBody').innerHTML=h;
+  $('recCount').textContent=state.recipients.length+' destinatari';
+}
+$('recBody').addEventListener('input',function(e){
+  var t=e.target,row=t.closest('[data-id]');if(!row||!t.dataset.k)return;
+  var r=state.recipients.filter(function(x){return x.id===row.dataset.id;})[0];
+  if(r){r[t.dataset.k]=t.value;changed();}
+});
+$('recBody').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-act=del]');if(!b)return;
+  var id=b.closest('[data-id]').dataset.id;
+  state.recipients=state.recipients.filter(function(x){return x.id!==id;});
+  renderRecs();changed();
+});
+$('addRec').addEventListener('click',function(){
+  state.recipients.push({id:uid(),label:'',den:'',ind:'',cap:'',pec:''});
+  renderRecs();changed();
+  var ins=$('recBody').querySelectorAll('tr:last-child input');if(ins.length)ins[0].focus();
+  var w=document.querySelector('.tblwrap');w.scrollTop=w.scrollHeight;
+});
+$('sortRec').addEventListener('click',function(){
+  state.recipients.sort(function(a,b){return (a.label||a.den).localeCompare(b.label||b.den,'it',{sensitivity:'base'});});
+  renderRecs();changed();
+});
+function addRecipients(list){
+  var seen={};state.recipients.forEach(function(r){seen[(r.label+'|'+r.pec).toLowerCase()]=1;});
+  var n=0;
+  list.forEach(function(r){
+    var k=(r.label+'|'+r.pec).toLowerCase();
+    if(seen[k])return;seen[k]=1;
+    state.recipients.push({id:uid(),label:r.label||r.den||'',den:r.den||'',ind:r.ind||'',cap:r.cap||'',pec:r.pec||''});n++;
+  });
+  renderRecs();changed();
+  return n;
+}
+$('recPasteGo').addEventListener('click',function(){
+  var rows=$('recPaste').value.split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);
+  var list=rows.map(function(line){
+    var c=line.split(/\t|;|\|/).map(function(s){return s.trim();});
+    if(c.length>=5)return {label:c[0],den:c[1],ind:c[2],cap:c[3],pec:c[4]};
+    if(c.length===4)return {label:c[0],den:c[0],ind:c[1],cap:c[2],pec:c[3]};
+    return {label:c[0],den:c[0],ind:c[1]||'',cap:c[2]||'',pec:''};
+  });
+  var n=addRecipients(list);
+  $('recPaste').value='';
+  alert(n+' destinatari aggiunti.');
+});
+function parseOldCompiletter(text){
+  var doc=new DOMParser().parseFromString(text,'text/html'),out=[];
+  Array.prototype.forEach.call(doc.querySelectorAll('h4[ng-if]'),function(h){
+    var ls=[],cur='';
+    for(var n=h.firstChild;n;n=n.nextSibling){
+      if(n.nodeType===1&&n.tagName==='H4')break;
+      if(n.nodeType===1&&n.tagName==='BR'){ls.push(cur);cur='';}
+      else cur+=(n.nodeType===3?n.nodeValue:n.textContent);
+    }
+    ls.push(cur);
+    ls=ls.map(function(s){return s.replace(/\s+/g,' ').trim();}).filter(Boolean);
+    if(ls.length&&/^spett\.?le$/i.test(ls[0]))ls.shift();
+    if(ls.length<2)return;
+    var den=ls.shift(),pec=[];
+    while(ls.length&&/@/.test(ls[ls.length-1]))pec.unshift(ls.pop());
+    var cap='',ind='';
+    if(ls.length>=2){cap=ls.pop();ind=ls.join(', ');}else if(ls.length===1)ind=ls[0];
+    out.push({label:den,den:den,ind:ind,cap:cap,pec:pec.join(', ')});
+  });
+  return out;
+}
+function readFileText(file){
+  return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result);};r.onerror=function(){rej(new Error('Lettura del file non riuscita.'));};r.readAsText(file);});
+}
+function projectFromText(text,name){
+  var obj;
+  if(/\.json$/i.test(name)||text.trim().charAt(0)==='{'){obj=JSON.parse(text);}
+  else{
+    var m=text.match(/<script[^>]*id="ct-project"[^>]*>([\s\S]*?)<\/script>/);
+    if(!m)throw new Error('Questo file HTML non è stato creato dal generatore.');
+    obj=JSON.parse(m[1]);
+  }
+  return normalize(obj);
+}
+$('impRecFile').addEventListener('click',function(){$('fileRec').click();});
+$('fileRec').addEventListener('change',function(){
+  var f=this.files[0];if(!f)return;var inp=this;
+  readFileText(f).then(function(text){
+    var list;
+    if(/ng-if/.test(text)&&/<h4/i.test(text))list=parseOldCompiletter(text);
+    else list=projectFromText(text,f.name).recipients;
+    if(!list.length)throw new Error('Nessun destinatario trovato nel file.');
+    var n=addRecipients(list);
+    alert(n+' destinatari importati ('+(list.length-n)+' già presenti, ignorati).');
+  }).catch(function(err){alert('Importazione non riuscita: '+err.message);}).then(function(){inp.value='';});
+});
+
+/* ===================== EDITOR TESTO ===================== */
+var edOgg=$('edOgg'),edBody=$('edBody'),activeEd=edBody;
+try{document.execCommand('defaultParagraphSeparator',false,'p');}catch(e){}
+function fieldLabel(id){
+  var f=state.fields.filter(function(x){return x.id===id;})[0];
+  return f?(f.label||'(campo senza nome)'):null;
+}
+function chipHTML(id){
+  var l=fieldLabel(id);
+  return '<span class="chip'+(l===null?' missing':'')+'" contenteditable="false" data-f="'+esc(id)+'">'+esc(l===null?'(campo eliminato)':l)+'</span>';
+}
+function syncChips(){
+  [edOgg,edBody].forEach(function(ed){
+    Array.prototype.forEach.call(ed.querySelectorAll('.chip'),function(c){
+      var l=fieldLabel(c.getAttribute('data-f'));
+      c.textContent=l===null?'(campo eliminato)':l;
+      c.classList.toggle('missing',l===null);
+    });
+  });
+  state.oggetto=edOgg.innerHTML;state.body=edBody.innerHTML;
+}
+function loadEditors(){
+  edOgg.innerHTML=state.oggetto;edBody.innerHTML=state.body||'<p><br></p>';
+  syncChips();
+}
+function renderPalette(){
+  var h='<span class="pl">Inserisci campo:</span>';
+  state.fields.forEach(function(f){h+='<button class="chipbtn" data-f="'+esc(f.id)+'">+ '+esc(f.label||'(senza nome)')+'</button>';});
+  if(!state.fields.length)h+='<span class="muted">Nessun campo: creali nel passo 2.</span>';
+  $('palette').innerHTML=h;
+}
+$('palette').addEventListener('mousedown',function(e){e.preventDefault();});
+$('palette').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-f]');if(!b)return;
+  var ed=activeEd;
+  var sel=window.getSelection();
+  if(!sel.rangeCount||!ed.contains(sel.anchorNode)){
+    ed.focus();
+    var r=document.createRange();r.selectNodeContents(ed);r.collapse(false);sel.removeAllRanges();sel.addRange(r);
+  }
+  document.execCommand('insertHTML',false,chipHTML(b.dataset.f)+'\u200b');
+  syncEditorState();
+});
+$('tb').addEventListener('mousedown',function(e){e.preventDefault();});
+$('tb').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-cmd]');if(!b)return;
+  edBody.focus();
+  document.execCommand(b.dataset.cmd,false,null);
+  syncEditorState();
+});
+function syncEditorState(){state.oggetto=edOgg.innerHTML;state.body=edBody.innerHTML;changed();}
+edOgg.addEventListener('focus',function(){activeEd=edOgg;});
+edBody.addEventListener('focus',function(){activeEd=edBody;});
+edOgg.addEventListener('input',syncEditorState);
+edBody.addEventListener('input',syncEditorState);
+edOgg.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault();document.execCommand('insertLineBreak');}
+});
+[edOgg,edBody].forEach(function(ed){
+  ed.addEventListener('paste',function(e){
+    e.preventDefault();
+    var t=(e.clipboardData||window.clipboardData).getData('text/plain');
+    if(ed===edOgg)t=t.replace(/\r?\n/g,' ');
+    document.execCommand('insertText',false,t);
+  });
+});
+
+/* ===================== PROGETTI ===================== */
+function libGet(){try{return JSON.parse(localStorage.getItem(LIB)||'{}');}catch(e){return {};}}
+function libSet(o){try{localStorage.setItem(LIB,JSON.stringify(o));}catch(e){alert('Impossibile salvare nel browser (spazio non disponibile).');}}
+function renderLib(){
+  var lib=libGet(),names=Object.keys(lib).sort(),h='';
+  names.forEach(function(n){
+    h+='<div class="libitem"><span>'+esc(n)+'</span><span><button class="sm" data-act="open" data-n="'+esc(n)+'">Apri</button> <button class="sm danger" data-act="del" data-n="'+esc(n)+'">Elimina</button></span></div>';
+  });
+  $('libList').innerHTML=h||'<p class="muted">Nessun modello salvato in questo browser.</p>';
+}
+$('libList').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-act]');if(!b)return;
+  var lib=libGet(),n=b.dataset.n;
+  if(b.dataset.act==='open'&&lib[n]){
+    if(!confirm('Aprire "'+n+'"? Le modifiche non salvate del modello corrente andranno perse.'))return;
+    setProject(normalize(lib[n]));
+  }else if(b.dataset.act==='del'){
+    if(!confirm('Eliminare "'+n+'" dal browser?'))return;
+    delete lib[n];libSet(lib);renderLib();
+  }
+});
+$('libSave').addEventListener('click',function(){
+  var lib=libGet(),n=(state.meta.nome||'').trim();
+  if(!n){alert('Dai un nome al modello (passo 1).');return;}
+  if(lib[n]&&!confirm('Esiste già un modello chiamato "'+n+'". Sovrascriverlo?'))return;
+  lib[n]=state;libSet(lib);renderLib();
+});
+function saveJson(){download(safeName(state.meta.nome)+'.json',JSON.stringify(state,null,2),'application/json;charset=utf-8');}
+$('bSaveJson').addEventListener('click',saveJson);
+$('bSaveJson2').addEventListener('click',saveJson);
+function openFile(){$('fileOpen').click();}
+$('bOpen').addEventListener('click',openFile);
+$('bOpen2').addEventListener('click',openFile);
+$('fileOpen').addEventListener('change',function(){
+  var f=this.files[0];if(!f)return;var inp=this;
+  readFileText(f).then(function(text){
+    var p=projectFromText(text,f.name);
+    if(!confirm('Aprire "'+(p.meta.nome||f.name)+'"? Le modifiche non salvate del modello corrente andranno perse.'))return;
+    setProject(p);
+  }).catch(function(err){alert('Impossibile aprire il file: '+err.message);}).then(function(){inp.value='';});
+});
+$('bNew').addEventListener('click',function(){
+  if(!confirm('Iniziare un nuovo modello vuoto? Le modifiche non salvate andranno perse.'))return;
+  setProject(blank());
+});
+$('bExample').addEventListener('click',function(){
+  if(!confirm('Caricare l\'esempio al posto del modello corrente?'))return;
+  setProject(example());
+});
+function chipH(id,label){return '<span class="chip" contenteditable="false" data-f="'+id+'">'+esc(label)+'</span>';}
+function example(){
+  var a=uid(),b=uid(),c=uid(),p=blank();
+  p.meta.nome='Esempio diffida';p.meta.titoloLettera='ESEMPIO';p.meta.luogo='Roma';p.meta.invio='A MEZZO PEC';
+  p.header.titolo='STUDIO LEGALE ESEMPIO';p.header.sotto='Avv. Mario Rossi\nAvv. Laura Bianchi';
+  p.header.footer='Via Esempio 1, 00100 Roma\nstudio@esempio.it';
+  p.fields=[{id:a,label:'Nome cliente',type:'text',upper:false,hint:''},{id:b,label:'Targa',type:'text',upper:true,hint:'es. AB123CD'},{id:c,label:'Data evento',type:'date',upper:false,hint:''}];
+  p.recipients=[
+    {id:uid(),label:'COMPAGNIA ALFA',den:'Compagnia Alfa S.p.A.',ind:'Via Milano 10',cap:'20100 Milano',pec:'alfa@pec.esempio.it'},
+    {id:uid(),label:'COMPAGNIA BETA',den:'Compagnia Beta Assicurazioni',ind:'Corso Torino 5',cap:'10100 Torino',pec:'beta@pec.esempio.it'}];
+  p.oggetto='Oggetto: sinistro del '+chipH(c,'Data evento')+' del Sig. '+chipH(a,'Nome cliente')+'<br>Veicolo targato '+chipH(b,'Targa');
+  p.body='<p>Formulo la presente in nome e per conto del Sig. <b>'+chipH(a,'Nome cliente')+'</b>, al fine di significarVi quanto segue.</p>'+
+    '<p>In data '+chipH(c,'Data evento')+' il veicolo targato '+chipH(b,'Targa')+' veniva danneggiato.</p>'+
+    '<p>Distinti saluti</p><p style="text-align:right">Avv. Mario Rossi</p>';
+  return normalize(p);
+}
+function setProject(p){
+  state=p;loadSimple();renderFields();renderRecs();renderPalette();loadEditors();changed();refreshPreview();
+}
+
+/* ===================== FILE FINALE ===================== */
+var FINAL_CSS=
+':root{--c:#8b1a1a}'+
+'*{box-sizing:border-box}'+
+'body{margin:0;padding:18px;background:#eef0f3;color:#1c2430;font-family:"Segoe UI",system-ui,Arial,sans-serif;font-size:14px}'+
+'.panel{max-width:900px;margin:0 auto 16px;background:#fff;border:1px solid #d9dde3;border-radius:10px;padding:16px}'+
+'.panel h2{margin:0 0 14px;padding:8px;text-align:center;color:var(--c);border:2px solid var(--c);border-radius:6px;font-size:20px}'+
+'.panel h3{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#6a788c}'+
+'.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}'+
+'.tools input[type=text]{flex:1;min-width:180px;padding:7px 9px;border:1px solid #c7ced8;border-radius:7px;font:inherit}'+
+'.sicur{column-count:3;column-gap:18px}'+
+'@media(max-width:700px){.sicur{column-count:1}}'+
+'label.rec{display:block;break-inside:avoid;padding:2px 0;cursor:pointer;font-size:13.5px}'+
+'.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}'+
+'.fw label{display:block;font-size:12px;font-weight:700;color:#516074;margin-bottom:4px}'+
+'.fw.wide{grid-column:1/-1}'+
+'.fw input,.fw textarea{width:100%;padding:7px 9px;border:1px solid #c7ced8;border-radius:7px;font:inherit}'+
+'.fw small{display:block;color:#6a788c;font-size:11.5px;margin-top:3px}'+
+'.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}'+
+'button{font:inherit;cursor:pointer;padding:9px 16px;border-radius:8px;border:1px solid #c7ced8;background:#fff;font-weight:600}'+
+'button.p{background:#2563c8;border-color:#2563c8;color:#fff}'+
+'#area{max-width:794px;margin:0 auto;background:#fff;padding:56px 64px;box-shadow:0 2px 14px rgba(0,0,0,.12);font-family:"Times New Roman",Times,serif;font-size:12pt;line-height:1.35}'+
+'#exportContent{outline:none;min-height:600px}'+
+'#exportContent p{margin:0 0 10pt}'+
+'#exportContent .just p,#exportContent .just div{text-align:justify}'+
+'#exportContent hr{border:0;border-top:1px solid #000;margin:8pt 0 14pt}'+
+'.fld:empty::before{content:"[" attr(data-label) "]";background:#fff3cd;color:#8a6d3b;font-family:"Segoe UI",Arial,sans-serif;font-size:10pt;padding:0 3px;border-radius:3px}'+
+'@page{margin:2cm}'+
+'@media print{body{background:#fff;padding:0}.no-print{display:none!important}#area{max-width:none;margin:0;padding:0;box-shadow:none}#exportContent{min-height:0}.fld:empty::before{content:""!important}}';
+
+/* Questa funzione viene copiata cosi com'e dentro il file finale: non deve usare variabili esterne. */
+function runtime(){
+  var P=JSON.parse(document.getElementById('ct-project').textContent);
+  var M=P.meta||{},H=P.header||{},fields=P.fields||[],recs=(P.recipients||[]).slice(),fmap={},values={};
+  fields.forEach(function(f){fmap[f.id]=f;});
+  function $(i){return document.getElementById(i);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function pad(n){return ('0'+n).slice(-2);}
+  function today(){var d=new Date();return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();}
+  function fmtDate(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?m[3]+'/'+m[2]+'/'+m[1]:(v||'');}
+  function lines(t){return String(t||'').split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);}
+  function hasText(h){var t=document.createElement('div');t.innerHTML=h||'';return !!(t.textContent.replace(/\u200b/g,'').trim()||t.querySelector('.chip'));}
+  function conv(h){
+    var t=document.createElement('div');t.innerHTML=String(h||'').replace(/\u200b/g,'');
+    Array.prototype.forEach.call(t.querySelectorAll('span.chip'),function(c){
+      var id=c.getAttribute('data-f'),f=fmap[id],s=document.createElement('span');
+      if(!f){c.parentNode.removeChild(c);return;}
+      s.className='fld';s.setAttribute('data-f',id);s.setAttribute('data-label',f.label||'campo');
+      c.parentNode.replaceChild(s,c);
+    });
+    return t.innerHTML;
+  }
+  document.title=M.nome||'Lettera';
+  document.documentElement.style.setProperty('--c',M.colore||'#8b1a1a');
+  if(M.titoloLettera){$('ttl').textContent=M.titoloLettera;}else{$('ttl').style.display='none';}
+
+  /* documento */
+  var doc=$('exportContent'),h='',sl=lines(H.sotto),fl=lines(H.footer);
+  if(H.titolo)h+='<h3 style="text-align:center;margin:0 0 8pt;font-size:14pt">'+esc(H.titolo)+'</h3>';
+  if(sl.length)h+='<p style="text-align:left;margin:0 0 8pt;font-weight:bold;font-size:11pt">'+sl.map(esc).join('<br>')+'</p>';
+  if(H.titolo||sl.length)h+='<hr>';
+  var dl=[];if(M.luogo)dl.push(esc(M.luogo));if(M.dataAuto!==false)dl.push(today());
+  if(dl.length)h+='<p style="text-align:right">'+dl.join(' ')+'</p>';
+  if(M.invio)h+='<p style="text-align:left;font-weight:bold">'+esc(M.invio)+'</p>';
+  h+='<div id="recBlock"></div>';
+  if(hasText(P.oggetto))h+='<p class="ogg" style="text-align:left;font-weight:bold">'+conv(P.oggetto)+'</p>';
+  h+='<div class="corpo'+(M.giustifica!==false?' just':'')+'">'+conv(P.body)+'</div>';
+  if(fl.length)h+='<p class="foot" style="text-align:center;font-size:10pt;margin-top:24pt">'+fl.map(esc).join('<br>')+'</p>';
+  doc.innerHTML=h;
+  var recBlock=$('recBlock');
+
+  /* campi */
+  function setField(id){
+    var f=fmap[id],v=values[id]||'';
+    if(f.type==='date')v=fmtDate(v);
+    if(f.upper)v=v.toUpperCase();
+    var html=esc(v).replace(/\r?\n/g,'<br>');
+    var nodes=doc.querySelectorAll('.fld[data-f="'+id+'"]');
+    for(var i=0;i<nodes.length;i++)nodes[i].innerHTML=html;
+  }
+  var fw=$('fieldsWrap'),inputs=[];
+  fields.forEach(function(f){
+    var w=document.createElement('div');w.className='fw'+(f.type==='area'?' wide':'');
+    var lab=document.createElement('label');lab.textContent=f.label||'Campo';
+    var inp=document.createElement(f.type==='area'?'textarea':'input');
+    if(f.type==='area')inp.rows=3;else inp.type=(f.type==='date'?'date':'text');
+    inp.addEventListener('input',function(){values[f.id]=inp.value;setField(f.id);});
+    inputs.push(inp);
+    w.appendChild(lab);w.appendChild(inp);
+    if(f.hint){var s=document.createElement('small');s.textContent=f.hint;w.appendChild(s);}
+    fw.appendChild(w);setField(f.id);
+  });
+  if(!fields.length)$('fieldsBox').style.display='none';
+
+  /* destinatari */
+  recs.sort(function(a,b){return String(a.label||a.den||'').localeCompare(String(b.label||b.den||''),'it',{sensitivity:'base'});});
+  var recList=$('recList');
+  function renderRec(){
+    var out='',cbs=recList.querySelectorAll('input:checked');
+    Array.prototype.forEach.call(cbs,function(cb){
+      var r=null;for(var i=0;i<recs.length;i++){if(recs[i].id===cb.value)r=recs[i];}
+      if(!r)return;
+      var ls=[];if(M.cortesia)ls.push(M.cortesia);
+      [r.den,r.ind,r.cap,r.pec].forEach(function(s){lines(s).forEach(function(x){ls.push(x);});});
+      out+='<h4 class="rec" style="text-align:right;font-size:12pt;margin:0 0 12pt">'+ls.map(esc).join('<br>')+'</h4>';
+    });
+    recBlock.innerHTML=out;
+  }
+  recs.forEach(function(r){
+    var l=document.createElement('label');l.className='rec';
+    var cb=document.createElement('input');cb.type='checkbox';cb.value=r.id;cb.addEventListener('change',renderRec);
+    l.appendChild(cb);l.appendChild(document.createTextNode(' '+(r.label||r.den||'')));
+    recList.appendChild(l);
+  });
+  if(!recs.length)$('recBox').style.display='none';
+  $('recSearch').addEventListener('input',function(){
+    var q=this.value.toLowerCase();
+    Array.prototype.forEach.call(recList.children,function(l){
+      var on=l.querySelector('input').checked;
+      l.style.display=(!q||on||l.textContent.toLowerCase().indexOf(q)>=0)?'':'none';
+    });
+  });
+  $('recNone').addEventListener('click',function(){
+    Array.prototype.forEach.call(recList.querySelectorAll('input'),function(c){c.checked=false;});renderRec();
+  });
+
+  /* azioni */
+  $('btnPrint').addEventListener('click',function(){window.print();});
+  $('btnReset').addEventListener('click',function(){
+    if(!confirm('Svuotare tutti i campi e le spunte?'))return;
+    values={};inputs.forEach(function(i){i.value='';});
+    fields.forEach(function(f){setField(f.id);});
+    Array.prototype.forEach.call(recList.querySelectorAll('input'),function(c){c.checked=false;});renderRec();
+  });
+  $('btnWord').addEventListener('click',function(){
+    var clone=doc.cloneNode(true);clone.removeAttribute('contenteditable');
+    var css='body{font-family:"Times New Roman",serif;font-size:12pt}p{margin:0 0 10pt 0}h3{text-align:center}h4{font-size:12pt;margin:0 0 12pt 0}hr{border:0;border-top:1px solid #000}'+(M.giustifica!==false?'.just p,.just div{text-align:justify}':'');
+    var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+esc(M.nome||'Lettera')+'</title><style>'+css+'</style></head><body>'+clone.innerHTML+'</body></html>';
+    var blob=new Blob(['\ufeff',html],{type:'application/msword'});
+    var name=String(M.nome||'lettera').replace(/[\\\/:*?"<>|]+/g,'').replace(/\s+/g,'_')+'_'+today().replace(/\//g,'-')+'.doc';
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  });
+}
+
+function buildHTML(p){
+  var q=JSON.parse(JSON.stringify(p));
+  q.oggetto=cleanHtml(q.oggetto);q.body=cleanHtml(q.body);
+  var proj=JSON.stringify(q).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+  return '<!doctype html>\n<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+    '<title>'+esc(q.meta.nome||'Lettera')+'</title><style>'+FINAL_CSS+'</style></head><body>'+
+    '<div class="panel no-print">'+
+      '<h2 id="ttl"></h2>'+
+      '<div id="recBox"><h3>Destinatari</h3>'+
+        '<div class="tools"><input type="text" id="recSearch" placeholder="Cerca destinatario..."><button type="button" id="recNone">Deseleziona tutti</button></div>'+
+        '<div class="sicur" id="recList"></div></div>'+
+      '<div id="fieldsBox"><h3>Dati da inserire</h3><div class="fgrid" id="fieldsWrap"></div></div>'+
+      '<div class="bar"><button type="button" class="p" id="btnPrint">STAMPA</button><button type="button" id="btnWord">Export in Word</button><button type="button" id="btnReset">Svuota campi</button></div>'+
+    '</div>'+
+    '<div id="area"><div id="exportContent" contenteditable="true"></div></div>'+
+    '<script type="application/json" id="ct-project">'+proj+'<\/script>'+
+    '<script>('+runtime.toString()+')();<\/script></body></html>';
+}
+
+$('bGen').addEventListener('click',function(){
+  if(!state.fields.length&&!state.recipients.length&&!confirm('Il modello non ha campi né destinatari. Generare comunque il file?'))return;
+  download(safeName(state.meta.nome)+'.html',buildHTML(state),'text/html;charset=utf-8');
+});
+
+/* ===================== AVVIO ===================== */
+try{
+  var saved=localStorage.getItem(KEY);
+  if(saved)state=normalize(JSON.parse(saved));
+}catch(e){state=blank();}
+loadSimple();renderFields();renderRecs();renderPalette();loadEditors();refreshPreview();
+window.__ct={buildHTML:buildHTML,get state(){return state;},setProject:setProject,normalize:normalize,example:example,parseOldCompiletter:parseOldCompiletter};
+})();
+</script>
+</body>
+</html>
